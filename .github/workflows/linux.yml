@@ -2,7 +2,9 @@ name: Linux AMD64
 
 on:
   push:
-    branches: [dev-linux]
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
