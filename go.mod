@@ -3,10 +3,10 @@ module clicktamer
 go 1.27.1
 
 require (
-	github.com/bendahl/uinput v0.0.0
 	charm.land/bubbletea/v2 v2.1.2
+	github.com/bendahl/uinput v0.0.0
 	github.com/charmbracelet/lipgloss v1.1.0
-	github.com/charmbracelet/x/ansi v0.11.10
+	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/muesli/termenv v0.16.0
 	golang.org/x/mod v0.43.0
 	golang.org/x/sys v0.50.0
