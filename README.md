@@ -55,8 +55,8 @@ Manual downloads remain available on the [Releases](../../releases) page.
 
 ### Linux AMD64
 
-Download `clicktamer-linux-amd64` from a successful `dev-linux` run in
-[GitHub Actions](../../actions/workflows/linux.yml?query=branch%3Adev-linux).
+Download `clicktamer-linux-amd64` from a successful `main` run in
+[GitHub Actions](../../actions/workflows/linux.yml?query=branch%3Amain).
 Unzip the download. Run these commands to extract the tarball and start ClickTamer.
 
 ```sh
@@ -75,7 +75,7 @@ targeting are Windows features.
 
 Close Zwift or the Companion app, then wake the Click pods while scanning.
 Use `ctrl+z` in the status screen to sign in when the left pod needs an unlock.
-To build from the `dev-linux` branch, run `just build-linux`.
+To build from a source checkout, run `just build-linux`.
 
 ## Quick start
 
