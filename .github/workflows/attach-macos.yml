@@ -1,0 +1,42 @@
+name: Attach macOS builds to 0.9.0-dev.3
+
+on:
+  push:
+    branches: [codex/attach-macos-dev3]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Tom-Webstar/ClickTamer
+    steps:
+      - name: Download verified macOS build artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          gh run download 46777813177 --name clicktamer-darwin-amd64-0.9.0-dev.3 --dir assets
+          gh run download 46837587843 --name clicktamer-darwin-arm64-0.9.0-dev.3-cross --dir assets
+          printf '%s\n' \
+            '8c2e031203e2dbfd458e712f92ade9f21e4bc9e24a0da3779e983ecfccf363fa  assets/clicktamer-darwin-amd64-0.9.0-dev.3.tar.gz' \
+            'cbc38fde7f97d0ddd8ff876af7828596021efc50035526253b71ddb2ec83ca35  assets/clicktamer-darwin-arm64-0.9.0-dev.3.tar.gz' \
+            | sha256sum --check --strict
+      - name: Attach macOS archives
+        run: |
+          set -euo pipefail
+          for file in assets/*.tar.gz; do
+            name=$(basename "$file")
+            digest=$(sha256sum "$file" | cut -d ' ' -f 1)
+            existing=$(gh api repos/Tom-Webstar/ClickTamer/releases/453962793/assets --jq ".[] | select(.name == \"$name\") | .digest")
+            if [ -n "$existing" ]; then
+              test "$existing" = "sha256:$digest"
+              printf 'Already attached and verified %s\n' "$name"
+            else
+              gh release upload 0.9.0-dev.3 "$file"
+            fi
+          done
