@@ -12,6 +12,10 @@ jobs:
     name: Build and test ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+      CGO_CFLAGS: -O2 -g -mmacosx-version-min=13.0
+      CGO_LDFLAGS: -O2 -g -mmacosx-version-min=13.0
     strategy:
       fail-fast: false
       matrix:
@@ -46,6 +50,8 @@ jobs:
           bin="dist/$name"
           file "$bin"
           test "$(lipo -archs "$bin")" = "$MACHINE"
+          xcrun vtool -show-build "$bin" | tee "$RUNNER_TEMP/macho-build.txt"
+          grep -Eq '^[[:space:]]*minos[[:space:]]+13\.0(\.0)?[[:space:]]*$' "$RUNNER_TEMP/macho-build.txt"
           version_output=$("$bin" -version)
           printf 'Native version output: %s\n' "$version_output"
           test "$version_output" = "$version"
