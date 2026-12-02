@@ -1,0 +1,65 @@
+name: Compile ClickTamer for macOS
+
+on:
+  push:
+    branches: [codex/build-macos-5ff33e4]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            machine: x86_64
+            runner: macos-15-intel
+          - arch: arm64
+            machine: arm64
+            runner: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 5ff33e40dbfc213dad68022d1f285e7f47dedd20
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: extractions/setup-just@v4
+      - name: Compile, verify and package
+        id: package
+        env:
+          ARCH: ${{ matrix.arch }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$MACHINE"
+          version=$(just build-version)
+          just "build-darwin-$ARCH" "$version"
+          name="clicktamer-darwin-$ARCH-$version"
+          bin="dist/$name"
+          file "$bin"
+          test "$(lipo -archs "$bin")" = "$MACHINE"
+          version_output=$("$bin" -version)
+          printf 'Native version output: %s\n' "$version_output"
+          test "$version_output" = "$version"
+          go version -m "$bin"
+          tar -czf "$bin.tar.gz" -C dist "$name"
+          tar -tvzf "$bin.tar.gz"
+          shasum -a 256 "$bin" "$bin.tar.gz"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: dist/${{ steps.package.outputs.name }}.tar.gz
+          if-no-files-found: error
+      - name: Check Quartz and keyboard code
+        run: |
+          go vet ./internal/Quartz ./internal/keys
+          go test -race -count=1 ./internal/Quartz ./internal/keys
